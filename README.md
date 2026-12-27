@@ -1,70 +1,38 @@
-# 장독대 습격 — 웹 배포 가이드
+# 장독대 습격 — 웹 배포 가이드 (Cloudflare Workers)
 
-이 폴더를 GitHub에 올리고 Cloudflare Pages에 연결하면 `https://<이름>.pages.dev` 주소로 게임이 열려요.
-모든 과정은 **PC 웹브라우저**에서 하고, 명령어는 필요 없어요. 처음이면 30분쯤 걸려요.
+GitHub 저장소(`jangdok`)에 이 파일들을 올리면 Cloudflare가 자동으로 배포해서
+`https://jangdok.<계정이름>.workers.dev` 주소로 게임과 랭킹이 열려요.
 
 ```
-public/index.html        게임 화면
-functions/api/start.js   게임 시작 티켓 발급
-functions/api/scores.js  랭킹 조회 · 기록 등록 (서버 검사)
-functions/api/_lib.js    공통 도구
-schema.sql               DB 테이블 만들기
+public/index.html   게임 화면
+src/worker.js       랭킹 서버 (게임 시작 티켓 · 랭킹 조회 · 기록 등록과 서버 검사)
+wrangler.jsonc      Cloudflare 설정 (사이트 이름, 주소 켜기, DB 연결)
+schema.sql          DB 표 만들기 (D1 콘솔에서 한 번 실행)
 ```
 
-> Cloudflare 화면 메뉴 이름은 자주 바뀌어요. 아래 이름과 조금 달라도 비슷한 메뉴를 찾으면 돼요.
+> DB 연결 정보(Database ID)는 `wrangler.jsonc`에 이미 들어 있어요.
+> 다른 DB를 쓰게 되면 그 파일의 `database_id`만 바꾸면 돼요.
 
 ---
 
-## 1. GitHub에 파일 올리기
+## 처음 설정 (이미 한 단계는 건너뛰세요)
 
-1. github.com 가입 → 오른쪽 위 **+ → New repository**
-2. 이름: `jangdok` → **Create repository**
-3. 화면의 **uploading an existing file** 링크 클릭
-4. 압축을 푼 `jangdok-web` 폴더를 열고, **안에 있는 것 전부**(`public`, `functions`, `schema.sql`, `README.md`)를 드래그해서 놓기
-   - `jangdok-web` 폴더 자체를 놓으면 한 단계 더 들어가서 안 돼요.
-5. 아래 **Commit changes** 클릭
-
-## 2. Cloudflare 가입
-
-dash.cloudflare.com 에서 무료 가입 (카드 등록 필요 없음)
-
-## 3. DB 만들기 (D1)
-
-1. 왼쪽 메뉴 **Storage & Databases → D1 SQL Database → Create**
-2. 이름: `jangdok-db` → 만들기
-3. 만든 DB를 열고 **Console** 탭
-4. `schema.sql` 파일을 메모장으로 열어 **전부 복사 → 붙여넣기 → Execute**
-5. **Tables** 탭에 `scores`, `best_all`, `best_month`, `sessions`, `rate` 5개가 보이면 성공
-
-## 4. 사이트 만들기 (Pages)
-
-1. 왼쪽 메뉴 **Workers & Pages → Create → Pages 탭 → Connect to Git** (또는 *Import an existing Git repository*)
-2. GitHub 연결을 허락하고 `jangdok` 저장소 선택
-3. 빌드 설정
-   - Framework preset: **None**
-   - Build command: **비워 두기**
-   - Build output directory: **`public`**
-4. **Save and Deploy** → 1~2분 뒤 주소(`https://jangdok-xxx.pages.dev`)가 생겨요
-
-## 5. 사이트와 DB 연결 (중요!)
-
-1. 만든 Pages 프로젝트 → **Settings → Bindings → Add → D1 database**
-2. Variable name: **`DB`** (대문자 그대로) / Database: **jangdok-db** → Save
-3. **Deployments** 탭 → 맨 위 배포의 **⋯ → Retry deployment**
-   - 연결은 다시 배포해야 적용돼요.
-
-## 6. 확인
-
-- 주소로 들어가서 **랭킹 보기** → "이번 달 첫 기록의 주인공이 되어 보세요!"가 나오면 성공
-- "DB가 연결되지 않았어요"가 나오면 5번을 다시 확인
-- 한 판 클리어하고 이름을 등록해서 랭킹에 뜨는지 확인
+1. **DB 만들기:** Storage & databases → D1 SQL Database → Create Database → 이름 `jangdok-db`
+2. **표 만들기:** jangdok-db → Console에 `schema.sql` 전체를 붙여넣고 Execute
+   - 확인: Console에서 `SELECT name FROM sqlite_master WHERE type='table';` 실행 → `scores`, `best_all`, `best_month`, `sessions`, `rate`가 보이면 성공
+3. **GitHub에 올리기:** 저장소 → Add file → Upload files → 이 폴더 안의 것 전부(`public`, `src`, `wrangler.jsonc`, `schema.sql`, `README.md`)를 드래그 → Commit changes
+   - 예전에 올린 `functions` 폴더가 남아 있어도 괜찮아요. 쓰이지 않아요.
+4. **배포 확인:** Compute → Workers & Pages → jangdok → Deployments에서 맨 위가 **Ready**가 될 때까지 1~2분 기다리기
+   - Failed가 뜨면: Settings → Build에서 Deploy command가 `npx wrangler deploy`인지 확인 → 다시 배포
+5. **주소 확인:** jangdok Overview의 Domains and routes에서 `jangdok.<계정이름>.workers.dev`가 켜져 있는지 확인
+6. **랭킹 확인:** 주소로 들어가 [랭킹 보기] → "이번 달 첫 기록의 주인공이 되어 보세요!"가 나오면 성공. 한 판 클리어하고 등록까지 해 보기
 
 ---
 
 ## 운영 메모
 
 **게임 수정할 때**
-GitHub 저장소에서 `public/index.html`을 새 파일로 교체(Add file → Upload files)하면 1~2분 뒤 자동으로 반영돼요.
+GitHub 저장소에서 `public/index.html`을 새 파일로 교체(Add file → Upload files)하면 1~2분 뒤 자동으로 반영돼요. 랭킹 기록은 DB에 따로 있어서 지워지지 않아요.
 
 **기록이 쌓이는 방식**
 - `scores`: 모든 클리어 기록 (지우지 않음)

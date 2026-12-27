@@ -1,0 +1,19 @@
+{
+  // 장독대 습격 — Cloudflare Workers 설정
+  "name": "jangdok",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jangdok-db",
+      "database_id": "682d42eb-ae5c-4aa8-ac14-fde98786ce37"
+    }
+  ],
+  "observability": { "enabled": true }
+}
