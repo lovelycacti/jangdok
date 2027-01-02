@@ -9,7 +9,8 @@ const json = (data, status = 200) =>
   });
 
 const seasonOf = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 7); // 한국 시간 기준 'YYYY-MM'
-const bonusOf = (raw) => Math.min(30, raw * 0.25); // 이장님 기절: 25% 단축, 최대 30초
+// 보너스: 이장님 기절 10% + 완벽한 잠입(한 번도 안 들킴) 10%
+const rateOf = (ko, perfect) => (ko ? 0.1 : 0) + (perfect ? 0.1 : 0);
 const round1 = (x) => Math.round(x * 10) / 10;
 
 // 접속자 구분용: IP를 그대로 저장하지 않고 해시만 남김
@@ -89,7 +90,9 @@ async function scoresPost({ request, env }) {
 
   // 4) 랭킹 기록은 서버가 직접 계산 (브라우저가 보낸 t는 믿지 않음)
   const rawR = round1(raw);
-  const t = round1(rawR - (ko ? bonusOf(rawR) : 0));
+  // 완벽한 잠입: 한 번도 안 들켰고(spotted 0), 그래서 콤보가 장독 수와 같아야 인정
+  const perfect = spotted === 0 && combo === n;
+  const t = round1(rawR * (1 - rateOf(ko, perfect)));
   const season = seasonOf(now);
   const id = newId();
 
@@ -108,7 +111,7 @@ async function scoresPost({ request, env }) {
   // 5) 이번 달 순위 알려주기
   const mine = await env.DB.prepare('SELECT t FROM best_month WHERE season = ? AND name = ?').bind(season, name).first();
   const rank = await env.DB.prepare('SELECT COUNT(*) AS c FROM best_month WHERE season = ? AND t < ?').bind(season, mine.t).first();
-  return json({ ok: true, id, t, best: mine.t, monthRank: rank.c + 1, newBest: mine.t === t });
+  return json({ ok: true, id, t, perfect, best: mine.t, monthRank: rank.c + 1, newBest: mine.t === t });
 }
 
 export default {
