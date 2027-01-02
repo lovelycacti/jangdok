@@ -4,7 +4,7 @@ GitHub 저장소(`jangdok`)에 이 파일들을 올리면 Cloudflare가 자동�
 `https://jangdok.<계정이름>.workers.dev` 주소로 게임과 랭킹이 열려요.
 
 ```
-public/index.html   게임 화면
+public/index.html   게임 화면 (게임 · 튜토리얼)
 src/worker.js       랭킹 서버 (게임 시작 티켓 · 랭킹 조회 · 기록 등록과 서버 검사)
 wrangler.jsonc      Cloudflare 설정 (사이트 이름, 주소 켜기, DB 연결)
 schema.sql          DB 표 만들기 (D1 콘솔에서 한 번 실행)
@@ -28,6 +28,14 @@ schema.sql          DB 표 만들기 (D1 콘솔에서 한 번 실행)
 6. **랭킹 확인:** 주소로 들어가 [랭킹 보기] → "이번 달 첫 기록의 주인공이 되어 보세요!"가 나오면 성공. 한 판 클리어하고 등록까지 해 보기
 
 ---
+
+---
+
+## 업데이트 기록
+
+### 2027-01 · 튜토리얼 · 아이템(고무신, 엿) · 콤보 규칙 · 보너스 규칙 변경
+- GitHub에서 `public/index.html`과 `src/worker.js` 두 개를 새 파일로 바꿔요. DB는 그대로예요.
+- 보너스: 이장님 기절 −10%, 한 번도 안 들키고 클리어(완벽한 잠입) −10%. 기록 계산은 서버가 해요.
 
 ## 운영 메모
 
