@@ -36,10 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#13210f;color:var(--in
 #vig.on{box-shadow:inset 0 0 120px 30px #e63946aa}
 #map{position:absolute;left:11px;top:11px;width:118px;height:118px;border-radius:50%;border:3px solid #111;box-shadow:0 3px 10px #0009;background:#5f7f3e}
 #tr{position:absolute;right:12px;top:7px;text-align:right;line-height:1.05}
-#stars{font-size:21px;letter-spacing:1px}
-#stars b{color:#ffffff40;font-weight:400}
-#stars b.on{color:var(--y);animation:blink .5s steps(2) infinite}
-#count{font-size:34px;margin-top:3px}
+#count{font-size:34px;margin-top:0}
 #count small{font-size:16px;margin-right:6px;color:var(--y)}
 #clock{font-size:20px;margin-top:3px;color:#e8f5e0}
 #perf{font-size:13px;margin-top:5px;color:#cfe9ff}
@@ -90,7 +87,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#13210f;color:var(--in
   <div id="vig"></div>
   <canvas id="map" width="264" height="264"></canvas>
   <div id="tr" class="hf o">
-    <div id="stars"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div>
     <div id="count"><small>장독</small><span id="cnt">0 / 0</span></div>
     <div id="clock">00:00.0</div>
     <div id="perf">안 들킴 유지 중 · −10%</div>
@@ -763,8 +759,7 @@ $('toTut').addEventListener('click',()=>play('tutorial'));$('tutExit').addEventL
 $('toRank').addEventListener('click',()=>{ac();showRank()});$('home1').addEventListener('click',home);$('home2').addEventListener('click',home);$('home3').addEventListener('click',home);
 
 /* ---------- HUD ---------- */
-const stars=[...document.querySelectorAll('#stars b')];
-function updHud(){$('perf').classList.toggle('off',spotted>0);$('perf').textContent=spotted>0?'완벽한 잠입 실패':'안 들킴 유지 중 · −10%';$('cnt').textContent=broken+' / '+TOTAL;const c=chasers();stars.forEach((s,i)=>s.classList.toggle('on',i<c));
+function updHud(){$('perf').classList.toggle('off',spotted>0);$('perf').textContent=spotted>0?'완벽한 잠입 실패':'안 들킴 유지 중 · −10%';$('cnt').textContent=broken+' / '+TOTAL;const c=chasers();
   if(game==='play')$('vig').classList.toggle('on',c>0)}
 const mc=$('map'),mx=mc.getContext('2d'),MS=mc.width;
 function drawMap(){const k=MS/2/38;mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,MS,MS);mx.save();mx.beginPath();mx.arc(MS/2,MS/2,MS/2,0,7);mx.clip();
